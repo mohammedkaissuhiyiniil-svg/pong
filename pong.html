@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080b12" />
+    <title>Pong — Innos Luhpass</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        background: #080b12;
+        color: #eef2f8;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        --muted: #8d98a9;
+        --line: #222b38;
+        --green: #b8ff65;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 28px 20px 36px;
+        background:
+          radial-gradient(ellipse at 50% 30%, #152019 0, transparent 38%),
+          #080b12;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button {
+        font: inherit;
+      }
+
+      .page {
+        width: min(920px, 100%);
+        margin: 0 auto;
+      }
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .brand {
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+      }
+      .back-link {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .back-link:hover {
+        color: white;
+      }
+
+      header {
+        margin: 56px 0 28px;
+        text-align: center;
+      }
+      .eyebrow {
+        color: var(--green);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 10px 0 8px;
+        font-size: clamp(42px, 8vw, 72px);
+        letter-spacing: -0.07em;
+        line-height: 1;
+      }
+      .intro {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      .game-card {
+        overflow: hidden;
+        padding: 20px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: linear-gradient(145deg, #121923, #0d121a 70%);
+        box-shadow: 0 28px 80px #0008;
+      }
+      .scoreboard {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 12px;
+        padding: 2px 6px 18px;
+      }
+      .player {
+        display: grid;
+        gap: 2px;
+      }
+      .player:last-child {
+        text-align: right;
+      }
+      .player-name {
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+      }
+      .score {
+        font-size: 32px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 750;
+        line-height: 1.1;
+      }
+      .score:first-letter {
+        color: white;
+      }
+      .divider {
+        color: #657184;
+        font-size: 20px;
+      }
+      .mode-picker {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 16px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .mode-picker select {
+        padding: 8px 30px 8px 12px;
+        border: 1px solid #344051;
+        border-radius: 8px;
+        background: #18212d;
+        color: #eef2f8;
+        font: inherit;
+      }
+
+      .court {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid #293443;
+        border-radius: 12px;
+        background: #090e15;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 800 / 440;
+      }
+      .status {
+        min-height: 24px;
+        margin: 14px 0;
+        color: #c0cad7;
+        font-size: 13px;
+        text-align: center;
+      }
+      .actions {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+      }
+      .action {
+        min-width: 130px;
+        padding: 11px 20px;
+        border: 1px solid #344051;
+        border-radius: 999px;
+        background: #18212d;
+        color: #eef2f8;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 700;
+        transition:
+          transform 0.15s,
+          background 0.15s;
+      }
+      .action:hover {
+        transform: translateY(-1px);
+        background: #222e3c;
+      }
+      .action:focus-visible,
+      .touch-button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--green);
+        outline-offset: 3px;
+      }
+      .action.primary {
+        border-color: var(--green);
+        background: var(--green);
+        color: #10150b;
+      }
+      .action.primary:hover {
+        background: #caff89;
+      }
+
+      .instructions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 16px;
+      }
+      .instruction {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 15px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .instruction strong {
+        color: #e8edf5;
+        font-size: 12px;
+      }
+      kbd {
+        padding: 4px 7px;
+        border: 1px solid #354153;
+        border-radius: 5px;
+        background: #18212d;
+        color: #e8edf5;
+        font:
+          11px ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+      }
+      .touch-controls {
+        display: none;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .touch-controls.single-player {
+        grid-template-columns: 1fr;
+      }
+      .touch-player {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .touch-player[hidden] {
+        display: none;
+      }
+      .touch-button {
+        min-height: 46px;
+        border: 1px solid #354153;
+        border-radius: 10px;
+        background: #18212d;
+        color: white;
+        touch-action: none;
+        user-select: none;
+      }
+      .touch-button:active {
+        background: #2b394a;
+      }
+      footer {
+        margin-top: 22px;
+        color: #667183;
+        font-size: 11px;
+        text-align: center;
+      }
+
+      @media (max-width: 600px) {
+        body {
+          padding: 20px 14px 28px;
+        }
+        header {
+          margin: 44px 0 22px;
+        }
+        .game-card {
+          padding: 12px;
+          border-radius: 16px;
+        }
+        .instructions {
+          gap: 8px;
+        }
+        .instruction {
+          display: grid;
+          justify-items: center;
+          padding: 10px 5px;
+          text-align: center;
+        }
+        .touch-controls {
+          display: grid;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <nav class="topbar" aria-label="Main navigation">
+        <a class="brand" href="./index.html">INNOS LUHPASS</a>
+        <a class="back-link" href="./index.html">← Back to portfolio</a>
+      </nav>
+
+      <header>
+        <div class="eyebrow">The arcade classic</div>
+        <h1>Pong<span style="color: var(--green)">.</span></h1>
+        <p class="intro">First to 5 points wins. Keep your eye on the ball.</p>
+      </header>
+
+      <section class="game-card" aria-label="Pong game">
+        <div class="mode-picker">
+          <label for="opponent-mode">Opponent</label>
+          <select id="opponent-mode">
+            <option value="computer">Computer</option>
+            <option value="player">Another player</option>
+          </select>
+        </div>
+        <div class="scoreboard" aria-live="polite" aria-atomic="true">
+          <div class="player">
+            <span class="player-name" id="left-name">YOU</span>
+            <span class="score" id="score-left">0</span>
+          </div>
+          <span class="divider" aria-hidden="true">:</span>
+          <div class="player">
+            <span class="player-name" id="right-name">COMPUTER</span>
+            <span class="score" id="score-right">0</span>
+          </div>
+        </div>
+        <div class="court">
+          <canvas
+            id="game"
+            width="800"
+            height="440"
+            aria-label="Pong court. Use W and S to move your paddle."
+          ></canvas>
+        </div>
+        <p class="status" id="status" aria-live="polite">
+          Ready? Start a match.
+        </p>
+        <div class="actions">
+          <button class="action primary" id="start-button" type="button">
+            Start game
+          </button>
+          <button class="action" id="reset-button" type="button">
+            New match
+          </button>
+        </div>
+        <div class="instructions">
+          <div class="instruction">
+            <strong>YOU</strong><span><kbd>W</kbd> <kbd>S</kbd> to move</span>
+          </div>
+          <div class="instruction" id="opponent-instructions">
+            <strong>COMPUTER</strong><span>Ready to play</span>
+          </div>
+        </div>
+        <div
+          class="touch-controls single-player"
+          id="touch-controls"
+          aria-label="Touch controls"
+        >
+          <div class="touch-player" aria-label="Player 1 touch controls">
+            <button
+              class="touch-button"
+              type="button"
+              data-key="w"
+              aria-label="Player 1 move up"
+            >
+              ▲
+            </button>
+            <button
+              class="touch-button"
+              type="button"
+              data-key="s"
+              aria-label="Player 1 move down"
+            >
+              ▼
+            </button>
+          </div>
+          <div
+            class="touch-player"
+            id="opponent-touch-controls"
+            aria-label="Player 2 touch controls"
+            hidden
+          >
+            <button
+              class="touch-button"
+              type="button"
+              data-key="ArrowUp"
+              aria-label="Player 2 move up"
+            >
+              ▲
+            </button>
+            <button
+              class="touch-button"
+              type="button"
+              data-key="ArrowDown"
+              aria-label="Player 2 move down"
+            >
+              ▼
+            </button>
+          </div>
+        </div>
+      </section>
+      <footer>Built for friendly competition.</footer>
+    </main>
+
+    <script>
+      const canvas = document.querySelector("#game");
+      const ctx = canvas.getContext("2d");
+      const startButton = document.querySelector("#start-button");
+      const statusText = document.querySelector("#status");
+      const leftScoreText = document.querySelector("#score-left");
+      const rightScoreText = document.querySelector("#score-right");
+      const opponentModeSelect = document.querySelector("#opponent-mode");
+      const rightName = document.querySelector("#right-name");
+      const opponentInstructions = document.querySelector(
+        "#opponent-instructions",
+      );
+      const opponentTouchControls = document.querySelector(
+        "#opponent-touch-controls",
+      );
+      const touchControls = document.querySelector("#touch-controls");
+
+      const court = { width: canvas.width, height: canvas.height };
+      const paddle = { width: 12, height: 82, speed: 390 };
+      const ball = {
+        x: court.width / 2,
+        y: court.height / 2,
+        radius: 8,
+        vx: 0,
+        vy: 0,
+      };
+      const players = [
+        { x: 28, y: court.height / 2 - paddle.height / 2, score: 0 },
+        {
+          x: court.width - 40,
+          y: court.height / 2 - paddle.height / 2,
+          score: 0,
+        },
+      ];
+      const pressed = new Set();
+      const targetScore = 5;
+      let running = false;
+      let winner = null;
+      let lastTime = 0;
+      let opponentMode = "computer";
+
+      function updateOpponentMode() {
+        opponentMode = opponentModeSelect.value;
+        const isComputer = opponentMode === "computer";
+        rightName.textContent = isComputer ? "COMPUTER" : "PLAYER 2";
+        opponentInstructions.innerHTML = isComputer
+          ? "<strong>COMPUTER</strong><span>Ready to play</span>"
+          : "<strong>PLAYER 2</strong><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span>";
+        opponentTouchControls.hidden = isComputer;
+        touchControls.classList.toggle("single-player", isComputer);
+        resetMatch();
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, court.width, court.height);
+        ctx.fillStyle = "#090e15";
+        ctx.fillRect(0, 0, court.width, court.height);
+        ctx.setLineDash([6, 11]);
+        ctx.strokeStyle = "#283342";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(court.width / 2, 0);
+        ctx.lineTo(court.width / 2, court.height);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#b8ff65";
+        players.forEach((player) => {
+          ctx.beginPath();
+          ctx.roundRect(player.x, player.y, paddle.width, paddle.height, 6);
+          ctx.fill();
+        });
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowColor = "#b8ff65";
+        ctx.shadowBlur = 18;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        if (!running) {
+          ctx.fillStyle = "#dce5ef";
+          ctx.font = "600 17px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(
+            winner ? `${winner} WINS!` : "PRESS START TO PLAY",
+            court.width / 2,
+            court.height / 2 + 122,
+          );
+        }
+      }
+
+      function serve(direction = Math.random() < 0.5 ? -1 : 1) {
+        ball.x = court.width / 2;
+        ball.y = court.height / 2;
+        ball.vx = direction * 300;
+        ball.vy = (Math.random() * 2 - 1) * 170;
+      }
+
+      function startGame() {
+        if (winner) resetMatch();
+        if (running) {
+          running = false;
+          startButton.textContent = "Resume game";
+          statusText.textContent = "Game paused.";
+          draw();
+          return;
+        }
+        if (ball.vx === 0) serve();
+        running = true;
+        startButton.textContent = "Pause game";
+        statusText.textContent = "Game on! First to 5 wins.";
+        lastTime = 0;
+        requestAnimationFrame(update);
+      }
+
+      function resetMatch() {
+        running = false;
+        winner = null;
+        players.forEach((player) => {
+          player.score = 0;
+          player.y = court.height / 2 - paddle.height / 2;
+        });
+        leftScoreText.textContent = "0";
+        rightScoreText.textContent = "0";
+        ball.vx = 0;
+        ball.vy = 0;
+        ball.x = court.width / 2;
+        ball.y = court.height / 2;
+        startButton.textContent = "Start game";
+        statusText.textContent = "Ready? Start a match.";
+        draw();
+      }
+
+      function scorePoint(playerIndex) {
+        const player = players[playerIndex];
+        player.score += 1;
+        leftScoreText.textContent = String(players[0].score);
+        rightScoreText.textContent = String(players[1].score);
+
+        if (player.score === targetScore) {
+          winner =
+            playerIndex === 0
+              ? "You"
+              : opponentMode === "computer"
+                ? "Computer"
+                : "Player 2";
+          running = false;
+          ball.vx = 0;
+          ball.vy = 0;
+          startButton.textContent = "Play again";
+          statusText.textContent = `${winner} wins the match!`;
+          draw();
+          return;
+        }
+        statusText.textContent = `${playerIndex === 0 ? "You" : opponentMode === "computer" ? "Computer" : "Player 2"} scores!`;
+        serve(playerIndex === 0 ? 1 : -1);
+      }
+
+      function update(time) {
+        if (!running) return;
+        const delta = Math.min((time - (lastTime || time)) / 1000, 0.03);
+        lastTime = time;
+
+        if (pressed.has("w")) players[0].y -= paddle.speed * delta;
+        if (pressed.has("s")) players[0].y += paddle.speed * delta;
+        if (opponentMode === "computer") {
+          const targetY =
+            ball.vx > 0
+              ? ball.y - paddle.height / 2
+              : court.height / 2 - paddle.height / 2;
+          const speed = ball.vx > 0 ? 265 : 90;
+          const distance = targetY - players[1].y;
+          players[1].y +=
+            Math.sign(distance) * Math.min(Math.abs(distance), speed * delta);
+        } else {
+          if (pressed.has("ArrowUp")) players[1].y -= paddle.speed * delta;
+          if (pressed.has("ArrowDown")) players[1].y += paddle.speed * delta;
+        }
+        players.forEach((player) => {
+          player.y = Math.max(
+            0,
+            Math.min(court.height - paddle.height, player.y),
+          );
+        });
+
+        ball.x += ball.vx * delta;
+        ball.y += ball.vy * delta;
+        if (ball.y - ball.radius <= 0 || ball.y + ball.radius >= court.height) {
+          ball.vy *= -1;
+          ball.y = Math.max(
+            ball.radius,
+            Math.min(court.height - ball.radius, ball.y),
+          );
+        }
+
+        players.forEach((player, index) => {
+          const movingTowardPaddle = index === 0 ? ball.vx < 0 : ball.vx > 0;
+          const overlapsPaddle =
+            ball.y + ball.radius >= player.y &&
+            ball.y - ball.radius <= player.y + paddle.height;
+          const reachesPaddle =
+            index === 0
+              ? ball.x - ball.radius <= player.x + paddle.width &&
+                ball.x > player.x
+              : ball.x + ball.radius >= player.x &&
+                ball.x < player.x + paddle.width;
+          if (movingTowardPaddle && overlapsPaddle && reachesPaddle) {
+            const hitPosition =
+              (ball.y - (player.y + paddle.height / 2)) / (paddle.height / 2);
+            ball.vx =
+              (index === 0 ? 1 : -1) * Math.min(Math.abs(ball.vx) * 1.06, 620);
+            ball.vy = hitPosition * 300;
+          }
+        });
+
+        if (ball.x < 0) scorePoint(1);
+        else if (ball.x > court.width) scorePoint(0);
+        draw();
+        if (running) requestAnimationFrame(update);
+      }
+
+      document.addEventListener("keydown", (event) => {
+        const key =
+          event.key.length === 1 ? event.key.toLowerCase() : event.key;
+        if (["w", "s", "ArrowUp", "ArrowDown"].includes(key)) {
+          if (opponentMode === "computer" && key.startsWith("Arrow")) return;
+          event.preventDefault();
+          pressed.add(key);
+        }
+      });
+      document.addEventListener("keyup", (event) => {
+        const key =
+          event.key.length === 1 ? event.key.toLowerCase() : event.key;
+        pressed.delete(key);
+      });
+      window.addEventListener("blur", () => pressed.clear());
+      document.querySelectorAll(".touch-button").forEach((button) => {
+        const key = button.dataset.key;
+        button.addEventListener("pointerdown", (event) => {
+          event.preventDefault();
+          pressed.add(key);
+          button.setPointerCapture(event.pointerId);
+        });
+        const release = () => pressed.delete(key);
+        button.addEventListener("pointerup", release);
+        button.addEventListener("pointercancel", release);
+        button.addEventListener("lostpointercapture", release);
+      });
+
+      startButton.addEventListener("click", startGame);
+      document
+        .querySelector("#reset-button")
+        .addEventListener("click", resetMatch);
+      opponentModeSelect.addEventListener("change", updateOpponentMode);
+      draw();
+    </script>
+  </body>
+</html>
